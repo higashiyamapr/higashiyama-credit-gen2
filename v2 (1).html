@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>HIGASHIYAMA CREDIT GENERATOR</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{--ink:#222;--sub:#6f6a64;--mute:#a39d95;--line:#e8e3dc;--bg:#faf8f5;--card:#fff;--hdr:52px;--nav:62px;}
+html{-webkit-text-size-adjust:100%;}
+body{font-family:-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;max-width:520px;margin:0 auto;min-height:100vh;touch-action:manipulation;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,textarea,select{font-family:inherit;font-size:16px;color:var(--ink);}
+.screen{display:none;}
+.screen.active{display:block;}
+/* header */
+.hdr{position:sticky;top:0;z-index:50;height:var(--hdr);display:flex;align-items:center;gap:10px;padding:0 14px;background:rgba(250,248,245,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+.hdr-back{font-size:13px;color:var(--sub);padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;white-space:nowrap;}
+.hdr-title{flex:1;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;}
+.hdr-brand{flex:1;font-size:11px;letter-spacing:.2em;font-weight:700;}
+.hdr-spacer{width:62px;}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:10px;font-size:14px;font-weight:700;}
+.btn:active{opacity:.7;}
+.btn-pri{background:var(--ink);color:#fff;}
+.btn-sec{background:#fff;border:1.5px solid var(--line);color:var(--sub);}
+.btn-danger{background:#fff;border:1.5px solid #efc5c0;color:#c0392b;}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px;}
+.btn-full{width:100%;}
+.btn:disabled{opacity:.4;pointer-events:none;}
+/* home */
+.hero{padding:26px 18px 12px;}
+.hero h2{font-size:22px;font-weight:800;margin-bottom:3px;}
+.hero p{font-size:13px;color:var(--mute);}
+.note{margin:10px 16px;background:#fbf3e4;border:1px solid #efdcb0;border-radius:10px;padding:12px 14px;font-size:12px;color:#7a5d2b;line-height:1.7;}
+.note p+p{margin-top:8px;}
+.plist{padding:6px 16px 90px;}
+.pcard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px;margin-bottom:10px;}
+.pcard:active{background:#f6f3ee;}
+.pcard-n{font-size:16px;font-weight:800;padding-right:30px;}
+.pcard-d{font-size:11px;color:var(--mute);margin-top:2px;}
+.pcard-m{font-size:12px;color:var(--sub);margin-top:5px;}
+.pcard-x{position:absolute;top:8px;right:8px;width:32px;height:32px;font-size:20px;color:#c9c3ba;display:flex;align-items:center;justify-content:center;}
+.padd{border:1.5px dashed #d6d0c6;border-radius:14px;padding:20px;text-align:center;color:var(--mute);font-size:14px;}
+/* tabs */
+.tab{display:none;padding-bottom:calc(var(--nav) + 40px);}
+.tab.active{display:block;}
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;height:var(--nav);background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);}
+.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#b3ada4;font-size:11px;font-weight:600;position:relative;}
+.bnav button.on{color:var(--ink);}
+.bnav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.bnav .dot{position:absolute;top:7px;left:calc(50% + 8px);min-width:16px;height:16px;border-radius:8px;background:#d1495b;color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 4px;}
+.sec-t{font-size:11px;letter-spacing:.12em;color:var(--mute);padding:16px 16px 8px;font-weight:700;}
+/* slips */
+.upbox{margin:12px 16px;border:1.5px dashed #cfc8bd;border-radius:14px;padding:22px 16px;text-align:center;background:#fff;}
+.upbox:active{background:#f6f3ee;}
+.upbox b{display:block;font-size:15px;margin-bottom:2px;}
+.upbox span{font-size:12px;color:var(--mute);}
+.upbox svg{width:30px;height:30px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px;}
+.banner{margin:0 16px 12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;}
+.banner-t{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.bar{height:5px;background:#eee8df;border-radius:3px;margin-top:9px;overflow:hidden;}
+.bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .3s;}
+.slip{display:flex;gap:12px;align-items:center;margin:0 16px 10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;}
+.slip img{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#eee;flex-shrink:0;display:block;}
+.slip-main{flex:1;min-width:0;}
+.slip-co{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.slip-co small{font-weight:400;color:var(--mute);font-size:11px;margin-left:4px;}
+.slip-st{font-size:12px;margin-top:3px;color:var(--sub);}
+.slip-st.ok{color:#2f7f79;}
+.slip-st.err{color:#c0392b;}
+.slip-side{display:flex;flex-direction:column;gap:5px;flex-shrink:0;}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid #ddd6cc;border-top-color:var(--ink);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;}
+@keyframes sp{to{transform:rotate(360deg);}}
+.empty{text-align:center;padding:44px 24px;color:var(--mute);font-size:13px;line-height:1.8;}
+/* look bar */
+.lookbar{position:sticky;top:var(--hdr);z-index:40;background:rgba(250,248,245,.97);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 0 8px;}
+.lookchips{display:flex;gap:8px;overflow-x:auto;padding:0 14px 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.lookchips::-webkit-scrollbar{display:none;}
+.lchip{flex-shrink:0;display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:20px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap;}
+.lchip i{width:10px;height:10px;border-radius:50%;background:var(--c);display:block;}
+.lchip b{font-size:11px;font-weight:700;color:var(--mute);}
+.lchip.on{background:var(--c);border-color:var(--c);color:#fff;}
+.lchip.on i{background:#fff;}
+.lchip.on b{color:rgba(255,255,255,.85);}
+.lchip.add{color:var(--sub);border-style:dashed;padding:8px 15px;}
+.lhint{font-size:11px;color:var(--sub);padding:7px 16px 0;}
+.frow{display:flex;gap:8px;align-items:center;padding:10px 14px 6px;}
+.fchip{padding:6px 12px;border-radius:16px;background:#efeae3;font-size:12px;font-weight:600;color:var(--sub);white-space:nowrap;}
+.fchip.on{background:var(--ink);color:#fff;}
+.search{-webkit-appearance:none;appearance:none;flex:1;min-width:0;border:1.5px solid var(--line);border-radius:18px;padding:6px 13px;font-size:14px;background:#fff;outline:none;}
+.search:focus{border-color:var(--ink);}
+/* groups & items */
+.grp{margin:8px 14px 14px;}
+.grp-h{display:flex;align-items:center;gap:8px;padding:8px 4px;}
+.grp-n{flex:1;min-width:0;font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.grp-c{font-size:11px;color:var(--mute);white-space:nowrap;}
+.grp-th{display:flex;gap:4px;}
+.grp-th img{width:30px;height:30px;border-radius:6px;object-fit:cover;display:block;border:1px solid var(--line);}
+.chev{font-size:11px;color:var(--mute);width:16px;text-align:center;}
+.it{position:relative;display:flex;gap:11px;align-items:flex-start;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 11px;margin-bottom:8px;}
+.it.in{border-color:var(--c);background:#f7f4ef;background:color-mix(in srgb,var(--c) 8%,#fff);}
+.chk{flex-shrink:0;width:26px;height:26px;border-radius:50%;border:2px solid #d6d0c6;background:#fff;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+.chk svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;}
+.it.in .chk{background:var(--c);border-color:var(--c);}
+.it.in .chk svg{opacity:1;}
+.it-main{flex:1;min-width:0;}
+.it-top{display:flex;align-items:center;gap:8px;margin-bottom:3px;}
+.cat{display:inline-block;background:#efeae3;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;color:var(--sub);}
+.cat:active{background:#e2dcd2;}
+.price{font-size:13px;font-weight:700;}
+.it-name{font-size:14px;font-weight:700;line-height:1.4;word-break:break-word;}
+.it-brand{font-size:12px;color:var(--sub);margin-top:2px;}
+.it-contact{font-size:11px;color:var(--mute);margin-top:2px;}
+.it-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;}
+.bdgs{display:flex;gap:3px;justify-content:flex-end;flex-wrap:wrap;max-width:70px;}
+.bdg{width:20px;height:20px;border-radius:50%;background:var(--c);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.edit{font-size:11px;color:var(--sub);padding:5px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;}
+.addrow{margin:4px 14px 16px;}
+/* credit */
+.seg{display:flex;align-items:center;gap:8px;padding:14px 16px 6px;}
+.seg span{font-size:12px;color:var(--sub);}
+.segb{padding:6px 15px;border-radius:16px;border:1.5px solid var(--line);background:#fff;font-size:12px;font-weight:700;color:var(--sub);}
+.segb.on{background:var(--ink);border-color:var(--ink);color:#fff;}
+.cblock{margin:10px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;border-top:4px solid var(--c);}
+.cb-h{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;}
+.cb-name{flex:1;min-width:0;border:none;background:transparent;font-size:15px;font-weight:800;outline:none;padding:3px 0;}
+.cb-n{font-size:11px;color:var(--mute);white-space:nowrap;}
+.cb-ta{display:block;width:calc(100% - 24px);margin:0 12px;min-height:84px;border:1.5px solid var(--line);border-radius:10px;padding:10px;line-height:1.85;background:#fcfbf9;resize:none;outline:none;overflow:hidden;}
+.cb-ta:focus{border-color:var(--ink);background:#fff;}
+.cb-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px 12px;}
+.cb-note{font-size:11px;color:var(--sub);flex:1;min-width:120px;}
+.cb-note.warn{color:#b7791f;}
+.lbox{margin:10px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+.lbox-t{font-size:11px;letter-spacing:.1em;font-weight:800;padding:10px 14px 8px;background:#f6f3ee;border-bottom:1px solid var(--line);}
+.lbox-r{padding:10px 14px;border-bottom:1px solid #f1ede7;font-size:13px;line-height:1.8;}
+.lbox-r b{display:block;font-size:13px;}
+.lbox-f{padding:10px 14px;}
+/* sheet */
+.sbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:flex-end;justify-content:center;}
+.sbg.open{display:flex;}
+.sheet{background:#fff;border-radius:18px 18px 0 0;padding:20px 18px calc(28px + env(safe-area-inset-bottom));width:100%;max-width:520px;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.sheet h3{font-size:16px;font-weight:800;margin-bottom:12px;}
+.sheet .sub{font-size:12px;color:var(--sub);margin:-6px 0 12px;line-height:1.6;}
+.fld{margin-bottom:11px;}
+.fld label{display:block;font-size:11px;color:var(--sub);font-weight:700;margin-bottom:3px;}
+.fld input{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:9px 11px;outline:none;background:#fff;}
+.fld input:focus{border-color:var(--ink);}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;}
+.chip{padding:8px 14px;border-radius:18px;border:1.5px solid var(--line);font-size:13px;font-weight:600;color:var(--sub);background:#fff;}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff;}
+.srow{display:flex;gap:8px;margin-top:6px;}
+.srow .btn{flex:1;}
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:300;background:#111;display:none;flex-direction:column;}
+.lb.open{display:flex;}
+.lb-top{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#fff;}
+.lb-top .t{flex:1;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lb-top button{color:#fff;background:rgba(255,255,255,.14);border-radius:8px;padding:8px 13px;font-size:14px;font-weight:700;}
+.lb-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;}
+.lb-body img{display:block;width:100%;height:auto;}
+/* toast */
+#toast{position:fixed;bottom:calc(var(--nav) + 16px);left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 20px;border-radius:22px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:999;max-width:90vw;text-align:center;}
+#toast.show{opacity:1;}
+
+.need{color:#b7791f;font-weight:600}
+.slip-tag{font-size:12px;color:#7a7066;margin-top:2px}
+.slip-tag .warnt{color:#b7791f}
+.slip.ref{background:#f3f0ea;border-style:dashed}
+</style></head><body>
+<!-- HOME -->
+<section id="sc-home" class="screen active">
+  <div class="hdr"><div class="hdr-brand">HIGASHIYAMA CREDIT GENERATOR</div></div>
+  <div class="hero"><h2>企画を選ぶ</h2><p>撮影テーマごとに企画を管理します</p></div>
+  <div class="note">
+    <p>AIが読み間違えることがあります。クレジット提出前に必ずご確認ください。</p>
+    <p>データが消える場合があります。必ず毎回コピーして別の場所に保存してください。アプリ不具合の責任は負いかねます。</p>
+    <p>データはこの端末のブラウザにのみ保存されます。機種変更・ブラウザ変更では引き継がれません。</p>
+  </div>
+  <div class="plist" id="plist"></div>
+</section>
+
+<!-- PROJECT -->
+<section id="sc-proj" class="screen">
+  <div class="hdr">
+    <button class="hdr-back" data-act="goHome">← 企画</button>
+    <div class="hdr-title" id="ptitle"></div>
+    <div class="hdr-spacer"></div>
+  </div>
+
+  <!-- 伝票 -->
+  <main id="tab-slips" class="tab active">
+    <div class="upbox" data-act="addPhotos">
+      <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      <b>伝票写真を追加</b>
+      <span>アルバムから複数選択できます</span>
+    </div>
+    <div id="banner"></div>
+    <div id="slipList"></div>
+    <div id="slipNext" style="padding:4px 16px 16px;"></div>
+  </main>
+
+  <!-- アイテム -->
+  <main id="tab-items" class="tab">
+    <div class="lookbar" id="lookbar"></div>
+    <div class="frow">
+      <button class="fchip" data-act="filter" data-f="all">すべて</button>
+      <button class="fchip" data-act="filter" data-f="cur">このルック</button>
+      <button class="fchip" data-act="filter" data-f="unused">未使用</button>
+      <input class="search" id="q" type="search" placeholder="検索" autocomplete="off">
+    </div>
+    <div id="itemList"></div>
+    <div class="addrow"><button class="btn btn-sec btn-full" data-act="addManual">＋ アイテムを手で追加</button></div>
+  </main>
+
+  <!-- クレジット -->
+  <main id="tab-credit" class="tab">
+    <div class="seg"><span>ブランド表記</span>
+      <button class="segb" data-act="nt" data-m="kana" id="ntK">カナ</button>
+      <button class="segb" data-act="nt" data-m="alpha" id="ntA">アルファベット</button>
+    </div>
+    <div id="creditList"></div>
+    <div id="creditActions"></div>
+  </main>
+
+  <nav class="bnav">
+    <button data-act="tab" data-t="slips" id="nv-slips"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>伝票</button>
+    <button data-act="tab" data-t="items" id="nv-items"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>アイテム</button>
+    <button data-act="tab" data-t="credit" id="nv-credit"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>クレジット</button>
+  </nav>
+</section>
+
+<input type="file" id="fileInput" accept="image/*" multiple style="display:none">
+
+<!-- SHEET -->
+<div class="sbg" id="sbg" data-act="sheetBg"><div class="sheet" id="sheet"></div></div>
+
+<!-- LIGHTBOX -->
+<div class="lb" id="lb">
+  <div class="lb-top">
+    <button data-act="lbClose">✕</button>
+    <div class="t" id="lbTitle"></div>
+    <button data-act="lbPrev">‹</button>
+    <button data-act="lbNext">›</button>
+    <button data-act="lbZoom" id="lbZoomBtn">拡大</button>
+  </div>
+  <div class="lb-body" id="lbBody"><img id="lbImg" alt=""></div>
+</div>
+
+<div id="toast"></div>
+<script>
+(function () {
+'use strict';
+
+/* ================================================================
+   定数
+================================================================ */
+var LS_KEY = 'hcg2_projects';
+var LS_DICT = 'hcg2_dict';
+var API_URL = '/api/gemini';
+var CATS = ['トップス','ボトムス','アウター','ワンピース','シューズ','バッグ','アクセサリー','バングル','ウォッチ','ネックレス','ピアス','リング','帽子','ベルト','ストール','その他'];
+var LOOK_COLORS = ['#d1495b','#2f7f79','#b7791f','#3e5ba9','#8a4fa3','#5b8c2a','#c2602b','#6b6b6b'];
+var MAX_CONCURRENT = 2;
+var DELAYS_429 = [8000, 25000];
+var DELAYS_OTHER = [3000, 8000, 20000];
+var TIMEOUT_MS = 120000;
+var IMG_MAX = 2000;
+
+var PROMPT = [
+  'これは、スタイリストが衣装やアクセサリーを借りた際の「貸出伝票」関連書類1ページの写真です（印刷・手書きが混在）。',
+  '1ページは次のどれかです：(a)品物リスト（貸出アイテムの表）、(b)別紙（クレジット表記・問い合わせ先・ブランド対応表など。アイテムの表ではない）、(c)両方が1ページにある。',
+  '',
+  '【共通】',
+  '・pageType：items（品物リスト）／reference（別紙）／mixed。',
+  '・companyName：この書類の発行元（ショールーム・会社名）。ヘッダー・ロゴ・差出人・下部の会社情報から判断。不明なら「不明」。',
+  '・taxBasis：価格が税抜なら excl、税込なら incl、書かれていなければ unknown。「（税抜）」「税込」「+tax」「本体価格」などの手書き・印字、金額の計算（×1.1）を手がかりに判断。',
+  '・priceNote：価格欄の補足（例：上代／プロパー／卸価格／セール価格など複数の価格欄がある場合の説明）。なければ空文字。',
+  '',
+  '【items：品物リストの行】上から順に漏れなくすべて。手書きも読む。',
+  '・category：トップス／ボトムス／アウター／ワンピース／シューズ／バッグ／アクセサリー、または小物の具体名（バングル、ウォッチ、ネックレス、ピアス、リング、帽子、ベルト、ストール、スカーフ 等）。',
+  '・itemName：品名・品番・色・サイズ等を、伝票にある通りに。',
+  '・price：その行の販売価格（上代・プロパー価格）を数字だけで。複数の価格欄があれば上代（定価）を優先し、priceNote に説明。不明なら0。',
+  '・brandName：その行のブランド名（伝票に書かれた通りの綴り）。「〃」「″」「同上」やブランド欄が空欄のときは、直前の行のブランド名をそのまま入れる。',
+  '・contactCode：その行に付いたクレジット／問い合わせ先を指す記号・文字（例：J、H、A、★1 など）。「〃」のときは直前の行と同じ記号。なければ空文字。',
+  '・brandKana / brandAlpha：伝票そのものに印刷・記載があるときだけ入れる。なければ空文字（別紙から後で当てはめるので推測しない）。',
+  '・contactName / phone / address：その行や伝票に直接書かれた問い合わせ先がある場合のみ。なければ空文字。',
+  '',
+  '【contacts：別紙などにある「クレジット表記／問い合わせ先」の一覧】',
+  '・code：記号（J、H など。記号がなければ空文字）。name：クレジットに載せる社名・ショップ名（日本語表記を優先、なければ英字）。phone：電話番号。address：住所（郵便番号から）。',
+  '',
+  '【brands：別紙などにある「ブランド対応表」】',
+  '・alpha：英文表記。kana：カナ表記。表の各行を漏れなく。',
+  '',
+  '【ルール】読めない文字は推測で埋めず空文字にする。誤読より空欄を優先。金額は桁を慎重に確認。該当がない配列は空配列。'
+].join('\n');
+
+var SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    pageType: { type: 'STRING' },
+    companyName: { type: 'STRING' },
+    taxBasis: { type: 'STRING' },
+    priceNote: { type: 'STRING' },
+    items: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          category: { type: 'STRING' },
+          itemName: { type: 'STRING' },
+          price: { type: 'INTEGER' },
+          brandName: { type: 'STRING' },
+          contactCode: { type: 'STRING' },
+          brandKana: { type: 'STRING' },
+          brandAlpha: { type: 'STRING' },
+          contactName: { type: 'STRING' },
+          phone: { type: 'STRING' },
+          address: { type: 'STRING' }
+        },
+        required: ['itemName']
+      }
+    },
+    contacts: {
+      type: 'ARRAY',
+      items: { type: 'OBJECT', properties: { code: { type: 'STRING' }, name: { type: 'STRING' }, phone: { type: 'STRING' }, address: { type: 'STRING' } } }
+    },
+    brands: {
+      type: 'ARRAY',
+      items: { type: 'OBJECT', properties: { alpha: { type: 'STRING' }, kana: { type: 'STRING' } } }
+    }
+  },
+  required: ['pageType', 'companyName', 'items']
+};
+
+/* ================================================================
+   状態・ユーティリティ
+================================================================ */
+var state = { projects: [], cur: null, tab: 'slips', filter: 'all', q: '', collapsed: {}, thumbs: {} };
+var dict = { brands: {}, contacts: {} };
+var batch = { total: 0, done: 0 };
+var reading = 0;
+var sheetCtx = null;
+var lb = { list: [], idx: 0, zoom: 1, url: null };
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function uid(p) { return (p || '') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function norm(s) { return String(s || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ''); }
+function str(v) { return v == null ? '' : String(v).trim(); }
+function toInt(v) { var n = parseInt(String(v == null ? '' : v).replace(/[^\d]/g, ''), 10); return isNaN(n) ? 0 : n; }
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function yen(n) { return '¥' + Number(n).toLocaleString('ja-JP'); }
+
+var toastTimer = null;
+function toast(msg) {
+  var el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+}
+
+/* ================================================================
+   保存
+================================================================ */
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state.projects)); }
+  catch (e) { toast('保存できませんでした（容量不足の可能性）'); }
+}
+function saveDict() { try { localStorage.setItem(LS_DICT, JSON.stringify(dict)); } catch (e) {} }
+
+function fixProject(p) {
+  p.slips = p.slips || [];
+  p.items = p.items || [];
+  p.looks = p.looks || [];
+  p.lookText = p.lookText || {};
+  p.ntMode = p.ntMode || 'kana';
+  if (!p.looks.length) p.looks.push({ id: uid('l'), name: '' });
+  if (!p.activeLook || !findLook(p, p.activeLook)) p.activeLook = p.looks[0].id;
+  p.slips.forEach(function (s) {
+    if (s.status === 'queued' || s.status === 'reading') { s.status = 'error'; s.error = '中断されました。再読み取りできます'; }
+  });
+}
+function load() {
+  try { var a = JSON.parse(localStorage.getItem(LS_KEY) || '[]'); state.projects = Array.isArray(a) ? a : []; }
+  catch (e) { state.projects = []; }
+  try { var d = JSON.parse(localStorage.getItem(LS_DICT) || 'null'); if (d) dict = d; } catch (e) {}
+  dict.brands = dict.brands || {};
+  dict.contacts = dict.contacts || {};
+  state.projects.forEach(fixProject);
+}
+
+/* 写真は IndexedDB（失敗時はメモリ） */
+var PH = (function () {
+  var dbp = null, memB = {}, memT = {};
+  function open() {
+    if (dbp) return dbp;
+    dbp = new Promise(function (res) {
+      try {
+        var r = indexedDB.open('hcg2', 1);
+        r.onupgradeneeded = function () { var d = r.result; d.createObjectStore('photos'); d.createObjectStore('thumbs'); };
+        r.onsuccess = function () { res(r.result); };
+        r.onerror = function () { res(null); };
+        r.onblocked = function () { res(null); };
+      } catch (e) { res(null); }
+    });
+    return dbp;
+  }
+  function run(store, mode, fn) {
+    return open().then(function (db) {
+      if (!db) return undefined;
+      return new Promise(function (res, rej) {
+        try {
+          var t = db.transaction(store, mode);
+          var req = fn(t.objectStore(store));
+          t.oncomplete = function () { res(req ? req.result : undefined); };
+          t.onerror = t.onabort = function () { rej(t.error); };
+        } catch (e) { rej(e); }
+      });
+    });
+  }
+  return {
+    put: function (id, blob, thumb) {
+      memB[id] = blob; memT[id] = thumb;
+      return run('photos', 'readwrite', function (s) { return s.put(blob, id); })
+        .then(function () { return run('thumbs', 'readwrite', function (s) { return s.put(thumb, id); }); })
+        .catch(function () {});
+    },
+    getBlob: function (id) {
+      if (memB[id]) return Promise.resolve(memB[id]);
+      return run('photos', 'readonly', function (s) { return s.get(id); }).catch(function () { return null; });
+    },
+    getThumb: function (id) {
+      if (memT[id]) return Promise.resolve(memT[id]);
+      return run('thumbs', 'readonly', function (s) { return s.get(id); }).catch(function () { return null; });
+    },
+    del: function (id) {
+      delete memB[id]; delete memT[id];
+      return run('photos', 'readwrite', function (s) { return s.delete(id); })
+        .then(function () { return run('thumbs', 'readwrite', function (s) { return s.delete(id); }); })
+        .catch(function () {});
+    }
+  };
+})();
+
+function loadThumbs(p) {
+  return Promise.all(p.slips.map(function (s) {
+    if (state.thumbs[s.id]) return null;
+    return PH.getThumb(s.id).then(function (t) { if (t) state.thumbs[s.id] = t; });
+  }));
+}
+
+/* ================================================================
+   データ取得ヘルパー
+================================================================ */
+function getP(id) { for (var i = 0; i < state.projects.length; i++) if (state.projects[i].id === id) return state.projects[i]; return null; }
+function getSlip(p, id) { for (var i = 0; i < p.slips.length; i++) if (p.slips[i].id === id) return p.slips[i]; return null; }
+function getItem(p, id) { for (var i = 0; i < p.items.length; i++) if (p.items[i].id === id) return p.items[i]; return null; }
+function findLook(p, id) { for (var i = 0; i < p.looks.length; i++) if (p.looks[i].id === id) return p.looks[i]; return null; }
+function lookNo(p, l) { return p.looks.indexOf(l) + 1; }
+function lookName(p, l) { return l.name || ('LOOK ' + lookNo(p, l)); }
+function lookColor(p, l) { return LOOK_COLORS[(lookNo(p, l) - 1) % LOOK_COLORS.length]; }
+function inLook(it, id) { return (it.looks || []).indexOf(id) >= 0; }
+function itemsOfLook(p, id) { return p.items.filter(function (it) { return inLook(it, id); }); }
+function companyOf(p, it) {
+  var s = it.slipId ? getSlip(p, it.slipId) : null;
+  return s ? (s.company || '不明') : (it.company || '手入力');
+}
+function lev(a, b) {
+  var m = a.length, n = b.length, i, j, d = [];
+  for (i = 0; i <= m; i++) { d[i] = [i]; }
+  for (j = 1; j <= n; j++) d[0][j] = j;
+  for (i = 1; i <= m; i++) for (j = 1; j <= n; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n];
+}
+function bnorm(s) { return norm(String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[（(][^）)]*[）)]/g, '')).replace(/[^a-z0-9\u3040-\u30ff\u4e00-\u9fff]/g, ''); }
+function findBrand(brands, name) {
+  var n = bnorm(name);
+  if (!n) return null;
+  var best = null, bs = 0;
+  brands.forEach(function (b) {
+    [b.alpha, b.kana].forEach(function (v) {
+      var x = bnorm(v);
+      if (!x) return;
+      var sc = x === n ? 1 : 1 - lev(x, n) / Math.max(x.length, n.length);
+      if (sc > bs) { bs = sc; best = b; }
+    });
+  });
+  return bs >= 0.75 ? best : null;
+}
+function findContact(contacts, code, name) {
+  var c = norm(code);
+  if (c) { for (var i = 0; i < contacts.length; i++) if (norm(contacts[i].code) === c) return contacts[i]; }
+  var n = norm(name);
+  if (n) { for (var j = 0; j < contacts.length; j++) if (norm(contacts[j].name) === n) return contacts[j]; }
+  if (!c && contacts.length === 1) return contacts[0];
+  return null;
+}
+function itemSlips(p) { return p.slips.filter(function (s) { return s.kind !== 'ref'; }); }
+function refsFor(p, S) {
+  var out = [], idx = p.slips.indexOf(S);
+  p.slips.forEach(function (r, ri) {
+    if (r.kind !== 'ref') return;
+    var ok = false;
+    if (r.refFor) ok = (r.refFor === S.id);
+    else if (r.company && r.company !== '不明' && S.company && norm(r.company) === norm(S.company)) ok = true;
+    else {
+      var prev = null;
+      for (var k = ri - 1; k >= 0; k--) if (p.slips[k].kind !== 'ref') { prev = p.slips[k]; break; }
+      if (!prev) for (var k2 = ri + 1; k2 < p.slips.length; k2++) if (p.slips[k2].kind !== 'ref') { prev = p.slips[k2]; break; }
+      ok = prev === S;
+    }
+    if (ok) out.push(r);
+  });
+  return out;
+}
+function sourcesFor(p, S) {
+  var contacts = (S.contacts || []).slice(), brands = (S.brands || []).slice();
+  refsFor(p, S).forEach(function (r) { contacts = contacts.concat(r.contacts || []); brands = brands.concat(r.brands || []); });
+  return { contacts: contacts, brands: brands };
+}
+function taxIn(n) { return Math.floor(n * 1.1 + 1e-6); }
+function eff(p, it) {
+  var o = Object.assign({}, it);
+  var s = it.slipId ? getSlip(p, it.slipId) : null;
+  o.needs = false;
+  if (!s) { o.needs = !o.contactName; return o; }
+  if (it.edited) { o.needs = !o.contactName; return o; }
+  if (s.tax === 'excl' && it.price) o.price = taxIn(it.price);
+  var src = sourcesFor(p, s);
+  var c = findContact(src.contacts, it.contactCode, it.contactName);
+  if (c) { o.contactName = c.name; if (c.phone) o.phone = c.phone; if (c.address) o.address = c.address; }
+  var b = findBrand(src.brands, it.brandName || it.brandAlpha || it.brandKana);
+  if (b) { if (b.alpha) o.brandAlpha = b.alpha; if (b.kana) o.brandKana = b.kana; }
+  else if (!o.brandAlpha && !o.brandKana && it.brandName) o.brandAlpha = it.brandName;
+  o.needs = !o.contactName;
+  return o;
+}
+function sortedItems(p) {
+  var idx = {};
+  p.slips.forEach(function (s, i) { idx[s.id] = i; });
+  return p.items.map(function (x) { return eff(p, x); }).sort(function (a, b) {
+    var ia = (a.slipId in idx) ? idx[a.slipId] : 9999;
+    var ib = (b.slipId in idx) ? idx[b.slipId] : 9999;
+    if (ia !== ib) return ia - ib;
+    return (a.seq || 0) - (b.seq || 0);
+  });
+}
+function companyNames(p) {
+  var seen = {}, out = [];
+  p.slips.forEach(function (s) { var c = s.company; if (c && c !== '不明' && !seen[norm(c)]) { seen[norm(c)] = 1; out.push(c); } });
+  p.items.forEach(function (it) { if (!it.slipId && it.company && !seen[norm(it.company)]) { seen[norm(it.company)] = 1; out.push(it.company); } });
+  return out;
+}
+
+/* ================================================================
+   画像処理
+================================================================ */
+function processFile(file) {
+  return new Promise(function (res, rej) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var s = Math.min(1, IMG_MAX / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.round(w * s); c.height = Math.round(h * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        var ts = Math.min(1, 360 / Math.max(w, h));
+        var tc = document.createElement('canvas');
+        tc.width = Math.round(w * ts); tc.height = Math.round(h * ts);
+        tc.getContext('2d').drawImage(img, 0, 0, tc.width, tc.height);
+        var thumb = tc.toDataURL('image/jpeg', 0.7);
+        c.toBlob(function (blob) {
+          URL.revokeObjectURL(url);
+          c.width = 1; c.height = 1; tc.width = 1; tc.height = 1;
+          if (!blob) { rej(new Error('画像を変換できませんでした')); return; }
+          res({ blob: blob, thumb: thumb });
+        }, 'image/jpeg', 0.85);
+      } catch (e) { URL.revokeObjectURL(url); rej(e); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('画像を開けませんでした')); };
+    img.src = url;
+  });
+}
+function blobToB64(blob) {
+  return new Promise(function (res, rej) {
+    var r = new FileReader();
+    r.onload = function () { res(String(r.result).split(',')[1]); };
+    r.onerror = function () { rej(r.error); };
+    r.readAsDataURL(blob);
+  });
+}
+
+/* ================================================================
+   Gemini 読み取り（1枚ずつ）
+================================================================ */
+function friendly(status, msg) {
+  msg = String(msg || '').slice(0, 90);
+  if (status === 429) return 'Geminiの利用上限に達しました（429）';
+  if (status === 503) return 'Geminiが混み合っています（503）';
+  if (status === 504 || status === 408) return '時間がかかりすぎました（' + status + '）';
+  if (status >= 500) return 'サーバーエラー（' + status + '）';
+  if (status === 403 || status === 401) return 'APIキーの権限エラー（' + status + '）';
+  return '読み取りエラー（' + status + '）' + (msg ? ' ' + msg : '');
+}
+function parseJSON(text) {
+  try { return JSON.parse(text); } catch (e) {}
+  var m = String(text).match(/\{[\s\S]*\}/);
+  if (m) { try { return JSON.parse(m[0]); } catch (e) {} }
+  return null;
+}
+async function callGemini(b64) {
+  var body = {
+    contents: [{ parts: [{ text: PROMPT }, { inlineData: { mimeType: 'image/jpeg', data: b64 } }] }],
+    generationConfig: { temperature: 0.1, responseMimeType: 'application/json', responseSchema: SCHEMA }
+  };
+  var ctl = new AbortController();
+  var to = setTimeout(function () { ctl.abort(); }, TIMEOUT_MS);
+  var resp, txt, er;
+  try {
+    resp = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
+    txt = await resp.text();
+  } catch (e) {
+    clearTimeout(to);
+    er = new Error(e && e.name === 'AbortError' ? '時間がかかりすぎました（タイムアウト）' : '通信できませんでした');
+    er.status = 0;
+    throw er;
+  }
+  clearTimeout(to);
+  var data = null;
+  try { data = JSON.parse(txt); } catch (e) {}
+  if (!resp.ok) {
+    var m = data && data.error ? (data.error.message || data.error) : txt;
+    er = new Error(friendly(resp.status, m));
+    er.status = resp.status;
+    er.fatal = resp.status >= 400 && resp.status < 500 && resp.status !== 429 && resp.status !== 408;
+    throw er;
+  }
+  var cand = data && data.candidates && data.candidates[0];
+  var parts = (cand && cand.content && cand.content.parts) || [];
+  var text = parts.filter(function (x) { return x.text && !x.thought; }).map(function (x) { return x.text; }).join('');
+  var obj = text ? parseJSON(text) : null;
+  if (!obj || typeof obj !== 'object') {
+    er = new Error('読み取り結果を解釈できませんでした' + (cand && cand.finishReason ? '（' + cand.finishReason + '）' : ''));
+    er.status = 200;
+    throw er;
+  }
+  return obj;
+}
+async function callWithRetry(b64, s) {
+  var attempt = 0;
+  for (;;) {
+    try { return await callGemini(b64); }
+    catch (e) {
+      var delays = e.fatal ? [] : (e.status === 429 ? DELAYS_429 : DELAYS_OTHER);
+      if (attempt >= delays.length) throw e;
+      s.attempt = attempt + 1;
+      refresh(true);
+      await sleep(delays[attempt]);
+      attempt++;
+    }
+  }
+}
+function itemKey(it) { return norm(it.itemName) + '|' + (it.price || 0); }
+function applyResult(p, s, res) {
+  var co = str(res.companyName);
+  if (!s.companyLocked) s.company = (!co || co === '不明') ? '不明' : co;
+  if (!s.kindLocked) s.kind = (str(res.pageType) === 'reference') ? 'ref' : 'items';
+  if (!s.taxLocked) { var t = str(res.taxBasis); s.tax = (t === 'excl' || t === 'incl') ? t : 'unknown'; }
+  s.priceNote = str(res.priceNote);
+  s.contacts = (Array.isArray(res.contacts) ? res.contacts : []).map(function (c) {
+    return { code: str(c.code), name: str(c.name), phone: str(c.phone), address: str(c.address) };
+  }).filter(function (c) { return c.name; });
+  s.brands = (Array.isArray(res.brands) ? res.brands : []).map(function (b) {
+    return { alpha: str(b.alpha), kana: str(b.kana) };
+  }).filter(function (b) { return b.alpha || b.kana; });
+  var list = (s.kind === 'ref') ? [] : (Array.isArray(res.items) ? res.items : []);
+  var oldMap = {};
+  p.items.forEach(function (it) { if (it.slipId === s.id) oldMap[itemKey(it)] = it; });
+  p.items = p.items.filter(function (it) { return it.slipId !== s.id; });
+  list.forEach(function (x, i) {
+    var it = {
+      id: uid('i'), slipId: s.id, seq: i,
+      category: str(x.category), itemName: str(x.itemName), price: toInt(x.price),
+      brandName: str(x.brandName), contactCode: str(x.contactCode),
+      brandKana: str(x.brandKana), brandAlpha: str(x.brandAlpha),
+      contactName: str(x.contactName), phone: str(x.phone), address: str(x.address),
+      looks: []
+    };
+    var o = oldMap[itemKey(it)];
+    if (o) it.looks = (o.looks || []).slice();
+    p.items.push(it);
+  });
+  s.count = list.length;
+}
+async function readSlip(p, s) {
+  reading++;
+  s.status = 'reading'; s.error = ''; s.attempt = 0;
+  refresh(true);
+  try {
+    var blob = await PH.getBlob(s.id);
+    if (!blob) throw new Error('写真データが見つかりません。もう一度追加してください');
+    var b64 = await blobToB64(blob);
+    var result = await callWithRetry(b64, s);
+    applyResult(p, s, result);
+    s.status = 'done'; s.error = '';
+  } catch (e) {
+    s.status = 'error';
+    s.error = (e && e.message) || '読み取りに失敗しました';
+    if (e && e.status === 429) {
+      p.slips.forEach(function (x) {
+        if (x.status === 'queued') { x.status = 'error'; x.error = '利用上限のため待機を中止しました。時間をおいて再読み取りしてください'; batch.done++; }
+      });
+    }
+  } finally {
+    reading--; batch.done++;
+    s.attempt = 0;
+    save(); refresh(true); pump();
+  }
+}
+function pump() {
+  state.projects.forEach(function (p) {
+    p.slips.forEach(function (s) {
+      if (s.status === 'queued' && reading < MAX_CONCURRENT) readSlip(p, s);
+    });
+  });
+}
+function activeCount(p) { return p.slips.filter(function (s) { return s.status === 'queued' || s.status === 'reading'; }).length; }
+
+async function addPhotos(files) {
+  var p = state.cur;
+  if (!p || !files.length) return;
+  if (activeCount(p) === 0) { batch.total = 0; batch.done = 0; }
+  var failed = 0;
+  for (var i = 0; i < files.length; i++) {
+    toast((i + 1) + '/' + files.length + '枚 取り込み中…');
+    try {
+      var r = await processFile(files[i]);
+      var id = uid('s');
+      await PH.put(id, r.blob, r.thumb);
+      state.thumbs[id] = r.thumb;
+      p.slips.push({ id: id, company: '', status: 'queued', error: '', count: 0, attempt: 0 });
+      batch.total++;
+      save(); refresh();
+      pump();
+    } catch (e) { failed++; }
+  }
+  if (failed) toast(failed + '枚は取り込めませんでした');
+}
+
+/* ================================================================
+   ルック・クレジット文
+================================================================ */
+function groupByContact(items, mode) {
+  var groups = [], seen = {};
+  items.forEach(function (it) {
+    var brand = mode === 'kana' ? (it.brandKana || it.brandAlpha) : (it.brandAlpha || it.brandKana);
+    var key = (it.contactName || '') + '|' + (brand || '');
+    if (!seen[key]) { seen[key] = { items: [], contactName: it.contactName || '', brand: brand || '' }; groups.push(seen[key]); }
+    seen[key].items.push(it);
+  });
+  return groups;
+}
+function buildCreditText(groups) {
+  var lines = [];
+  groups.forEach(function (g, gi) {
+    if (gi > 0) lines.push('');
+    g.items.forEach(function (it) {
+      var price = it.price ? '　' + yen(it.price) : '';
+      var cat = it.category ? it.category + '　' : '';
+      lines.push(cat + (it.itemName || '') + price);
+    });
+    if (g.brand) lines.push(g.brand);
+    if (g.contactName) lines.push(g.contactName);
+  });
+  return lines.join('\n');
+}
+function lookAuto(p, l) {
+  var items = sortedItems(p).filter(function (it) { return inLook(it, l.id); });
+  return buildCreditText(groupByContact(items, p.ntMode));
+}
+function lookShown(p, l) {
+  var auto = lookAuto(p, l);
+  var lt = p.lookText[l.id];
+  if (lt && lt.edited) return { text: lt.text, edited: true, stale: lt.auto !== auto };
+  return { text: auto, edited: false, stale: false };
+}
+function usedItems(p) { return sortedItems(p).filter(function (it) { return (it.looks || []).length; }); }
+
+/* ================================================================
+   辞書（入力の候補・自動補完）
+================================================================ */
+function lookupBrandAlpha(p, kana) {
+  if (!kana) return '';
+  if (dict.brands[kana]) return dict.brands[kana];
+  for (var i = 0; i < p.items.length; i++) if (p.items[i].brandKana === kana && p.items[i].brandAlpha) return p.items[i].brandAlpha;
+  return '';
+}
+function lookupContact(p, name) {
+  if (!name) return null;
+  if (dict.contacts[name]) return dict.contacts[name];
+  for (var i = 0; i < p.items.length; i++) if (p.items[i].contactName === name && (p.items[i].phone || p.items[i].address)) return { phone: p.items[i].phone, address: p.items[i].address };
+  return null;
+}
+function uniq(arr) { var s = {}, o = []; arr.forEach(function (v) { if (v && !s[v]) { s[v] = 1; o.push(v); } }); return o; }
+function datalist(id, vals) { return '<datalist id="' + id + '">' + uniq(vals).map(function (v) { return '<option value="' + esc(v) + '">'; }).join('') + '</datalist>'; }
+
+/* ================================================================
+   描画
+================================================================ */
+function showScreen(id) {
+  ['sc-home', 'sc-proj'].forEach(function (s) { $(s).classList.toggle('active', s === id); });
+}
+function renderHome() {
+  var h = '';
+  state.projects.forEach(function (p) {
+    h += '<div class="pcard" data-act="openProject" data-id="' + p.id + '"><div class="pcard-n">' + esc(p.name) + '</div>' +
+      (p.shootDate ? '<div class="pcard-d">撮影日 ' + esc(p.shootDate) + '</div>' : '') +
+      '<div class="pcard-m">伝票 ' + p.slips.length + '枚　アイテム ' + p.items.length + '件　ルック ' + p.looks.length + '</div>' +
+      '<button class="pcard-x" data-act="deleteProject" data-id="' + p.id + '">×</button></div>';
+  });
+  h += '<div class="padd" data-act="newProject"><div style="font-size:26px;line-height:1.2;">＋</div>新しい企画を作成</div>';
+  $('plist').innerHTML = h;
+}
+function renderNav() {
+  var p = state.cur;
+  ['slips', 'items', 'credit'].forEach(function (t) { $('nv-' + t).classList.toggle('on', t === state.tab); });
+  var old = $('nv-slips').querySelector('.dot');
+  if (old) old.remove();
+  var n = p ? activeCount(p) : 0;
+  if (n) { var d = document.createElement('span'); d.className = 'dot'; d.textContent = n; $('nv-slips').appendChild(d); }
+  ['slips', 'items', 'credit'].forEach(function (t) { $('tab-' + t).classList.toggle('active', t === state.tab); });
+}
+function refresh(soft) {
+  if (!state.cur) return;
+  renderNav();
+  if (state.tab === 'slips') renderSlips();
+  else if (state.tab === 'items') renderItems();
+  else renderCredit(soft);
+}
+
+function renderSlips() {
+  var p = state.cur;
+  var act = activeCount(p);
+  var b = '';
+  if (act) {
+    var pct = batch.total ? Math.min(100, Math.round(batch.done / batch.total * 100)) : 0;
+    b = '<div class="banner"><div class="banner-t"><span class="spin"></span>読み取り中（残り ' + act + '枚）</div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+  }
+  $('banner').innerHTML = b;
+  if (!p.slips.length) {
+    $('slipList').innerHTML = '<div class="empty">伝票の写真を追加すると、<br>貸出先とアイテムを自動で読み取ります。</div>';
+    $('slipNext').innerHTML = '';
+    return;
+  }
+  var h = '';
+  p.slips.forEach(function (s) {
+    var th = state.thumbs[s.id];
+    var st;
+    if (s.status === 'queued') st = '<div class="slip-st">待機中</div>';
+    else if (s.status === 'reading') st = '<div class="slip-st"><span class="spin"></span> 読み取り中…' + (s.attempt ? '（再試行 ' + s.attempt + '）' : '') + '</div>';
+    else if (s.status === 'done') {
+      if (s.kind === 'ref') st = '<div class="slip-st ok">✓ 別紙：問い合わせ先 ' + (s.contacts || []).length + '件・ブランド ' + (s.brands || []).length + '件</div>';
+      else st = '<div class="slip-st ok">✓ ' + s.count + '件を読み取りました</div><div class="slip-tag">' + (s.tax === 'excl' ? '税抜価格 → 税込に換算' : s.tax === 'incl' ? '税込価格' : '<span class="warnt">税区分が不明（そのまま表示）</span>') + (s.priceNote ? '　' + esc(s.priceNote) : '') + '</div>';
+    }
+    else st = '<div class="slip-st err">⚠ ' + esc(s.error || '読み取れませんでした') + '</div>';
+    var co = s.company || (s.status === 'done' ? '不明' : '貸出先を判別中…');
+    h += '<div class="slip' + (s.kind === 'ref' ? ' ref' : '') + '">' +
+      (th ? '<img src="' + th + '" alt="" data-act="viewSlip" data-id="' + s.id + '">' : '<img alt="">') +
+      '<div class="slip-main"><div class="slip-co" data-act="editCo" data-id="' + s.id + '">' + esc(co) + '<small>✎</small></div>' + st + '</div>' +
+      '<div class="slip-side">' +
+      (s.status === 'done' ? '<button class="btn btn-sm btn-sec" data-act="slipOpts" data-id="' + s.id + '">' + (s.kind === 'ref' ? '別紙' : '設定') + '</button>' : '') +
+      ((s.status === 'done' || s.status === 'error') ? '<button class="btn btn-sm ' + (s.status === 'error' ? 'btn-pri' : 'btn-sec') + '" data-act="retrySlip" data-id="' + s.id + '">再読み取り</button>' : '') +
+      '<button class="btn btn-sm btn-sec" data-act="deleteSlip" data-id="' + s.id + '">削除</button>' +
+      '</div></div>';
+  });
+  $('slipList').innerHTML = h;
+  var anyDone = p.slips.some(function (s) { return s.status === 'done'; });
+  $('slipNext').innerHTML = (anyDone && !act) ? '<button class="btn btn-pri btn-full" data-act="tab" data-t="items">アイテムを見る →</button>' : '';
+}
+
+function itemRow(p, it, act) {
+  var c = lookColor(p, act);
+  var on = inLook(it, act.id);
+  var badges = p.looks.filter(function (l) { return inLook(it, l.id); }).map(function (l) {
+    return '<span class="bdg" style="--c:' + lookColor(p, l) + '">' + lookNo(p, l) + '</span>';
+  }).join('');
+  var brand = [it.brandKana, it.brandAlpha].filter(Boolean);
+  if (brand.length === 2 && brand[0] === brand[1]) brand = [brand[0]];
+  var contact = [it.contactName, it.phone ? '☎' + it.phone : ''].filter(Boolean).join('　');
+  if (it.needs) contact = '<span class="need">問い合わせ先 要確認 →「編集」で選べます</span>';
+  else contact = esc(contact);
+  return '<div class="it' + (on ? ' in' : '') + '" style="--c:' + c + '" data-act="toggleItem" data-id="' + it.id + '">' +
+    '<div class="chk"><svg viewBox="0 0 24 24"><polyline points="5 12 10 17 19 7"/></svg></div>' +
+    '<div class="it-main"><div class="it-top"><span class="cat" data-act="openCat" data-id="' + it.id + '">' + esc(it.category || 'カテゴリ') + ' ▾</span>' +
+    (it.price ? '<span class="price">' + yen(it.price) + '</span>' : '') + '</div>' +
+    '<div class="it-name">' + esc(it.itemName || '（名称なし）') + '</div>' +
+    (brand.length ? '<div class="it-brand">' + esc(brand.join(' / ')) + '</div>' : '') +
+    (contact ? '<div class="it-contact">' + contact + '</div>' : '') + '</div>' +
+    '<div class="it-side"><div class="bdgs">' + badges + '</div><button class="edit" data-act="openEdit" data-id="' + it.id + '">編集</button></div>' +
+    '</div>';
+}
+
+function renderItems() {
+  var p = state.cur;
+  var y = window.scrollY;
+  var act = findLook(p, p.activeLook);
+  var h = '<div class="lookchips">';
+  p.looks.forEach(function (l) {
+    h += '<button class="lchip' + (l.id === act.id ? ' on' : '') + '" style="--c:' + lookColor(p, l) + '" data-act="setLook" data-id="' + l.id + '"><i></i>' + esc(lookName(p, l)) + '<b>' + itemsOfLook(p, l.id).length + '</b></button>';
+  });
+  h += '<button class="lchip add" data-act="addLook">＋</button></div>';
+  h += '<div class="lhint"><b>' + esc(lookName(p, act)) + '</b> に入れるアイテムをタップ（もう一度タップで外す）</div>';
+  $('lookbar').innerHTML = h;
+  document.querySelectorAll('.fchip').forEach(function (b) { b.classList.toggle('on', b.dataset.f === state.filter); });
+
+  var items = sortedItems(p);
+  var q = norm(state.q);
+  items = items.filter(function (it) {
+    if (state.filter === 'cur' && !inLook(it, act.id)) return false;
+    if (state.filter === 'unused' && (it.looks || []).length) return false;
+    if (q) {
+      var hay = norm([it.itemName, it.brandKana, it.brandAlpha, it.category, it.contactName, companyOf(p, it)].join(' '));
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+
+  var list = '';
+  if (!p.items.length) {
+    var n = activeCount(p);
+    list = '<div class="empty">' + (n ? '伝票を読み取り中です…' : 'まだアイテムがありません。<br>「伝票」タブで写真を追加してください。') + '</div>';
+  } else if (!items.length) {
+    list = '<div class="empty">該当するアイテムがありません。</div>';
+  } else {
+    var order = [], map = {};
+    items.forEach(function (it) {
+      var name = companyOf(p, it), k = norm(name);
+      if (!map[k]) { map[k] = { key: k, name: name, items: [] }; order.push(map[k]); }
+      map[k].items.push(it);
+    });
+    order.forEach(function (g) {
+      var slipIds = p.slips.filter(function (s) { return norm(s.company || '不明') === g.key; }).map(function (s) { return s.id; });
+      var col = !!state.collapsed[g.key];
+      list += '<section class="grp"><div class="grp-h" data-act="toggleGrp" data-k="' + esc(g.key) + '">' +
+        '<span class="chev">' + (col ? '▸' : '▾') + '</span><span class="grp-n">' + esc(g.name) + '</span><span class="grp-c">' + g.items.length + '件</span>' +
+        '<span class="grp-th">' + slipIds.map(function (sid) { return state.thumbs[sid] ? '<img src="' + state.thumbs[sid] + '" alt="" data-act="viewSlip" data-id="' + sid + '">' : ''; }).join('') + '</span></div>';
+      if (!col) list += g.items.map(function (it) { return itemRow(p, it, act); }).join('');
+      list += '</section>';
+    });
+  }
+  $('itemList').innerHTML = list;
+  window.scrollTo(0, y);
+}
+
+function autosize(ta) { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; }
+
+function renderCredit(soft) {
+  var p = state.cur;
+  var ae = document.activeElement;
+  if (soft && ae && ae.classList && (ae.classList.contains('cb-ta') || ae.classList.contains('cb-name'))) return;
+  $('ntK').classList.toggle('on', p.ntMode === 'kana');
+  $('ntA').classList.toggle('on', p.ntMode === 'alpha');
+  var h = '';
+  p.looks.forEach(function (l) {
+    var sh = lookShown(p, l);
+    var n = itemsOfLook(p, l.id).length;
+    h += '<div class="cblock" style="--c:' + lookColor(p, l) + '">' +
+      '<div class="cb-h"><input class="cb-name" data-look="' + l.id + '" value="' + esc(lookName(p, l)) + '"><span class="cb-n">' + n + '点</span>' +
+      '<button class="btn btn-sec btn-sm" data-act="copyLook" data-id="' + l.id + '">コピー</button></div>' +
+      '<textarea class="cb-ta" data-look="' + l.id + '" placeholder="このルックにはまだアイテムがありません（アイテムタブでタップして追加）">' + esc(sh.text) + '</textarea>' +
+      '<div class="cb-foot">';
+    if (sh.edited && sh.stale) h += '<span class="cb-note warn">アイテムや表記が変わりました（手直しした文面のままです）</span><button class="btn btn-sec btn-sm" data-act="resetLook" data-id="' + l.id + '">自動で作り直す</button>';
+    else if (sh.edited) h += '<span class="cb-note">手直し済み</span><button class="btn btn-sec btn-sm" data-act="resetLook" data-id="' + l.id + '">自動に戻す</button>';
+    else h += '<span class="cb-note">自動で作成されます。自由に手直しできます。</span>';
+    h += '<button class="btn btn-danger btn-sm" data-act="deleteLook" data-id="' + l.id + '">削除</button></div></div>';
+  });
+  $('creditList').innerHTML = h;
+  document.querySelectorAll('.cb-ta').forEach(autosize);
+
+  var a = '<div style="padding:4px 16px 8px;display:flex;gap:8px;"><button class="btn btn-sec" style="flex:0 0 auto;" data-act="addLook">＋ ルック追加</button><button class="btn btn-pri" style="flex:1;" data-act="copyAll">全ルックをコピー</button></div>';
+  var used = usedItems(p);
+  var contacts = {}, addrs = {};
+  used.forEach(function (it) {
+    if (!it.contactName) return;
+    if (!(it.contactName in contacts)) contacts[it.contactName] = '';
+    if (it.phone && !contacts[it.contactName]) contacts[it.contactName] = it.phone;
+    if (it.address && !addrs[it.contactName]) addrs[it.contactName] = it.address;
+  });
+  var ck = Object.keys(contacts), ak = Object.keys(addrs);
+  if (ck.length) {
+    a += '<div class="lbox"><div class="lbox-t">問い合わせ先</div>' + ck.map(function (k) { return '<div class="lbox-r"><b>' + esc(k) + '</b>' + (contacts[k] ? '☎ ' + esc(contacts[k]) : '<span style="color:#b7791f">電話番号なし</span>') + '</div>'; }).join('') +
+      '<div class="lbox-f"><button class="btn btn-sec btn-sm" data-act="copyInq">全コピー</button></div></div>';
+  }
+  if (ak.length) {
+    a += '<div class="lbox"><div class="lbox-t">送本先</div>' + ak.map(function (k) { return '<div class="lbox-r"><b>' + esc(k) + '</b>' + esc(addrs[k]) + '</div>'; }).join('') +
+      '<div class="lbox-f"><button class="btn btn-sec btn-sm" data-act="copyShip">全コピー</button></div></div>';
+  }
+  if (!used.length) a += '<div class="empty">アイテムタブでルックにアイテムを入れると、<br>ここにクレジットが自動で作られます。</div>';
+  $('creditActions').innerHTML = a;
+}
+
+/* ================================================================
+   シート・ライトボックス
+================================================================ */
+function openSheet(html, ctx) { sheetCtx = ctx || null; $('sheet').innerHTML = html; $('sbg').classList.add('open'); }
+function closeSheet() { $('sbg').classList.remove('open'); $('sheet').innerHTML = ''; sheetCtx = null; }
+
+function openLb(slipId) {
+  var p = state.cur;
+  lb.list = p.slips.filter(function (s) { return state.thumbs[s.id]; }).map(function (s) { return s.id; });
+  lb.idx = Math.max(0, lb.list.indexOf(slipId));
+  lb.zoom = 1;
+  $('lb').classList.add('open');
+  showLb();
+}
+function showLb() {
+  var p = state.cur;
+  var id = lb.list[lb.idx];
+  var s = getSlip(p, id);
+  $('lbTitle').textContent = (s ? (s.company || '不明') : '') + '（' + (lb.idx + 1) + '/' + lb.list.length + '）';
+  lb.zoom = 1; applyZoom();
+  var img = $('lbImg');
+  img.src = state.thumbs[id] || '';
+  if (lb.url) { URL.revokeObjectURL(lb.url); lb.url = null; }
+  PH.getBlob(id).then(function (blob) {
+    if (!blob || lb.list[lb.idx] !== id) return;
+    lb.url = URL.createObjectURL(blob);
+    img.src = lb.url;
+  });
+}
+function applyZoom() {
+  $('lbImg').style.width = (lb.zoom * 100) + '%';
+  $('lbZoomBtn').textContent = lb.zoom === 1 ? '拡大' : '×' + lb.zoom;
+}
+function closeLb() {
+  $('lb').classList.remove('open');
+  if (lb.url) { URL.revokeObjectURL(lb.url); lb.url = null; }
+  $('lbImg').removeAttribute('src');
+}
+
+/* ================================================================
+   コピー
+================================================================ */
+function copyText(txt, msg) {
+  function fb() {
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    toast(msg);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () { toast(msg); }).catch(fb);
+  } else fb();
+}
+
+/* ================================================================
+   操作（data-act）
+================================================================ */
+var A = {};
+
+A.newProject = function () {
+  openSheet('<h3>新しい企画</h3><div class="fld"><label>企画名</label><input id="np_name" type="text" placeholder="例：クロワッサン 2月号"></div>' +
+    '<div class="fld"><label>撮影日（任意）</label><input id="np_date" type="date"></div>' +
+    '<div class="srow"><button class="btn btn-sec" data-act="closeSheet">キャンセル</button><button class="btn btn-pri" data-act="createProject">作成</button></div>');
+};
+A.createProject = function () {
+  var name = str($('np_name').value);
+  if (!name) { toast('企画名を入力してください'); return; }
+  var p = { id: uid('p'), name: name, shootDate: $('np_date').value, slips: [], items: [], looks: [{ id: uid('l'), name: '' }], lookText: {}, ntMode: 'kana' };
+  p.activeLook = p.looks[0].id;
+  state.projects.push(p);
+  save();
+  closeSheet();
+  A.openProject({ dataset: { id: p.id } });
+};
+A.deleteProject = function (el) {
+  var p = getP(el.dataset.id);
+  if (!p || !confirm('「' + p.name + '」を削除しますか？')) return;
+  p.slips.forEach(function (s) { PH.del(s.id); delete state.thumbs[s.id]; });
+  state.projects = state.projects.filter(function (x) { return x.id !== p.id; });
+  save(); renderHome();
+};
+A.openProject = function (el) {
+  var p = getP(el.dataset.id);
+  if (!p) return;
+  state.cur = p;
+  state.tab = p.items.length ? 'items' : 'slips';
+  state.filter = 'all'; state.q = ''; $('q').value = '';
+  $('ptitle').textContent = p.name;
+  showScreen('sc-proj');
+  window.scrollTo(0, 0);
+  refresh();
+  loadThumbs(p).then(function () { if (state.cur === p) refresh(true); });
+};
+A.goHome = function () { state.cur = null; showScreen('sc-home'); renderHome(); window.scrollTo(0, 0); };
+A.tab = function (el) {
+  state.tab = el.dataset.t;
+  window.scrollTo(0, 0);
+  refresh();
+};
+A.addPhotos = function () { $('fileInput').click(); };
+
+A.viewSlip = function (el) { openLb(el.dataset.id); };
+A.lbClose = closeLb;
+A.lbPrev = function () { if (lb.list.length) { lb.idx = (lb.idx - 1 + lb.list.length) % lb.list.length; showLb(); } };
+A.lbNext = function () { if (lb.list.length) { lb.idx = (lb.idx + 1) % lb.list.length; showLb(); } };
+A.lbZoom = function () { lb.zoom = lb.zoom >= 4 ? 1 : lb.zoom + 1; applyZoom(); };
+
+A.retrySlip = function (el) {
+  var p = state.cur, s = getSlip(p, el.dataset.id);
+  if (!s) return;
+  var used = p.items.some(function (it) { return it.slipId === s.id && (it.looks || []).length; });
+  if (!el.force && s.status === 'done' && used && !confirm('この伝票のアイテムを読み取り直します。\nルックへの割り当ては、同じ名前・価格のアイテムなら引き継がれます。よろしいですか？')) return;
+  if (activeCount(p) === 0) { batch.total = 0; batch.done = 0; }
+  s.status = 'queued'; s.error = '';
+  batch.total++;
+  save(); refresh(); pump();
+};
+A.deleteSlip = function (el) {
+  var p = state.cur, s = getSlip(p, el.dataset.id);
+  if (!s) return;
+  if (!confirm('この伝票（' + (s.company || '貸出先未判別') + '）と、読み取ったアイテムを削除しますか？')) return;
+  p.items = p.items.filter(function (it) { return it.slipId !== s.id; });
+  p.slips = p.slips.filter(function (x) { return x.id !== s.id; });
+  PH.del(s.id); delete state.thumbs[s.id];
+  save(); refresh();
+};
+A.editCo = function (el) {
+  var p = state.cur, s = getSlip(p, el.dataset.id);
+  if (!s) return;
+  var others = companyNames(p).filter(function (c) { return norm(c) !== norm(s.company); });
+  openSheet('<h3>貸出先名を修正</h3><div class="sub">同じ名前にすると、アイテムが同じ貸出先にまとまります。</div>' +
+    '<div class="fld"><input id="co_in" type="text" value="' + esc(s.company === '不明' ? '' : s.company) + '" placeholder="貸出先名"></div>' +
+    (others.length ? '<div class="chips">' + others.map(function (c) { return '<button class="chip" data-act="pickCo" data-v="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' : '') +
+    '<div class="srow"><button class="btn btn-sec" data-act="closeSheet">キャンセル</button><button class="btn btn-pri" data-act="saveCo">この名前にする</button></div>', { slip: s.id });
+};
+A.slipOpts = function (el) {
+  var p = state.cur, s = getSlip(p, el.dataset.id);
+  if (!s) return;
+  var h = '<h3>この写真の設定</h3><div class="fld"><label>種類</label><div class="chips">' +
+    '<button class="chip' + (s.kind !== 'ref' ? ' on' : '') + '" data-act="setKind" data-v="items">品物リスト</button>' +
+    '<button class="chip' + (s.kind === 'ref' ? ' on' : '') + '" data-act="setKind" data-v="ref">別紙（問い合わせ先・ブランド表）</button></div></div>';
+  if (s.kind !== 'ref') {
+    h += '<div class="fld"><label>価格</label><div class="chips">' +
+      '<button class="chip' + (s.tax === 'excl' ? ' on' : '') + '" data-act="setTax" data-v="excl">税抜（×1.1で税込に）</button>' +
+      '<button class="chip' + (s.tax === 'incl' ? ' on' : '') + '" data-act="setTax" data-v="incl">税込</button>' +
+      '<button class="chip' + (s.tax === 'unknown' ? ' on' : '') + '" data-act="setTax" data-v="unknown">そのまま</button></div></div>';
+  } else {
+    h += '<div class="fld"><label>この別紙を使う品物リスト</label><div class="chips"><button class="chip' + (!s.refFor ? ' on' : '') + '" data-act="setRef" data-v="">自動（同じ会社／直前の伝票）</button>' +
+      itemSlips(p).map(function (x, i) { return '<button class="chip' + (s.refFor === x.id ? ' on' : '') + '" data-act="setRef" data-v="' + x.id + '">' + (p.slips.indexOf(x) + 1) + '枚目 ' + esc(x.company || '不明') + '（' + (x.count || 0) + '件）</button>'; }).join('') + '</div></div>';
+  }
+  h += '<div class="srow"><button class="btn btn-pri" data-act="closeSheet">閉じる</button></div>';
+  openSheet(h, { slip: s.id });
+};
+A.setKind = function (el) {
+  var p = state.cur, s = sheetCtx && getSlip(p, sheetCtx.slip);
+  if (!s) return;
+  var v = el.dataset.v;
+  if (v === (s.kind === 'ref' ? 'ref' : 'items')) return;
+  s.kindLocked = true; s.kind = v;
+  if (v === 'ref') {
+    var n = p.items.filter(function (it) { return it.slipId === s.id; }).length;
+    if (n && !confirm('この写真のアイテム ' + n + '件を削除し、別紙として扱います。よろしいですか？')) { s.kind = 'items'; return; }
+    p.items = p.items.filter(function (it) { return it.slipId !== s.id; });
+    s.count = 0; save(); closeSheet(); refresh();
+  } else {
+    closeSheet();
+    A.retrySlip({ dataset: { id: s.id }, force: true });
+  }
+};
+A.setTax = function (el) {
+  var p = state.cur, s = sheetCtx && getSlip(p, sheetCtx.slip);
+  if (!s) return;
+  s.tax = el.dataset.v; s.taxLocked = true; save(); refresh();
+  A.slipOpts({ dataset: { id: s.id } });
+};
+A.setRef = function (el) {
+  var p = state.cur, s = sheetCtx && getSlip(p, sheetCtx.slip);
+  if (!s) return;
+  s.refFor = el.dataset.v || ''; save(); refresh();
+  A.slipOpts({ dataset: { id: s.id } });
+};
+A.pickCo = function (el) { $('co_in').value = el.dataset.v; };
+A.saveCo = function () {
+  var p = state.cur, s = sheetCtx && getSlip(p, sheetCtx.slip);
+  var v = str($('co_in').value);
+  if (!s || !v) { toast('貸出先名を入力してください'); return; }
+  s.company = v; s.companyLocked = true;
+  save(); closeSheet(); refresh();
+};
+
+/* ルック */
+A.setLook = function (el) { var p = state.cur; p.activeLook = el.dataset.id; save(); renderItems(); };
+A.addLook = function () {
+  var p = state.cur;
+  var l = { id: uid('l'), name: '' };
+  p.looks.push(l); p.activeLook = l.id;
+  save(); refresh();
+  toast(lookName(p, l) + ' を追加しました');
+};
+A.toggleItem = function (el) {
+  var p = state.cur, it = getItem(p, el.dataset.id);
+  if (!it) return;
+  it.looks = it.looks || [];
+  var i = it.looks.indexOf(p.activeLook);
+  if (i >= 0) it.looks.splice(i, 1); else it.looks.push(p.activeLook);
+  save(); renderItems();
+};
+A.filter = function (el) { state.filter = el.dataset.f; renderItems(); };
+A.toggleGrp = function (el) { var k = el.dataset.k; state.collapsed[k] = !state.collapsed[k]; renderItems(); };
+
+/* カテゴリ */
+A.openCat = function (el) {
+  var p = state.cur, it = getItem(p, el.dataset.id);
+  if (!it) return;
+  var cur = it.category || '';
+  openSheet('<h3>カテゴリを選ぶ</h3><div class="chips">' +
+    CATS.map(function (c) { return '<button class="chip' + (c === cur ? ' on' : '') + '" data-act="setCat" data-v="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') +
+    '</div><div class="fld"><label>自由に入力する</label><input id="cat_in" type="text" value="' + esc(CATS.indexOf(cur) < 0 ? cur : '') + '" placeholder="例：サングラス"></div>' +
+    '<div class="srow"><button class="btn btn-sec" data-act="closeSheet">キャンセル</button><button class="btn btn-pri" data-act="setCatCustom">この入力で決定</button></div>', { item: it.id });
+};
+function applyCat(v) {
+  var p = state.cur, it = sheetCtx && getItem(p, sheetCtx.item);
+  if (!it) return;
+  it.category = v; save(); closeSheet(); renderItems();
+}
+A.setCat = function (el) {
+  if (el.dataset.v === 'その他') { var i = $('cat_in'); if (i) { i.focus(); toast('下の欄に入力してください'); } return; }
+  applyCat(el.dataset.v);
+};
+A.setCatCustom = function () { var v = str($('cat_in').value); if (!v) { toast('カテゴリを入力してください'); return; } applyCat(v); };
+
+/* 編集 */
+function editSheet(p, it, isNew) {
+  var items = p.items;
+  var fields = [['category', 'カテゴリ'], ['itemName', 'アイテム名'], ['price', '価格（円）'], ['brandKana', 'ブランド（カナ）'], ['brandAlpha', 'ブランド（アルファベット）'], ['contactName', '問い合わせ先'], ['phone', '電話番号'], ['address', '送本先住所']];
+  var lists = { category: 'dl_cat', brandKana: 'dl_bk', brandAlpha: 'dl_ba', contactName: 'dl_ct' };
+  var raw = it;
+  if (!isNew) it = eff(p, raw);
+  var cl = [], seenC = {};
+  p.slips.forEach(function (sl) { (sl.contacts || []).forEach(function (c) { var k = norm(c.name); if (k && !seenC[k]) { seenC[k] = 1; cl.push(c); } }); });
+  var h = '<h3>' + (isNew ? 'アイテムを追加' : 'アイテムを編集') + '</h3>';
+  if (cl.length) h += '<div class="sub">問い合わせ先を選ぶ（別紙から）</div><div class="chips">' + cl.map(function (c, i) { return '<button class="chip" data-act="fillContact" data-i="' + i + '">' + esc((c.code ? '(' + c.code + ') ' : '') + c.name) + '</button>'; }).join('') + '</div>';
+  if (isNew) h += '<div class="sub">現在のルック（' + esc(lookName(p, findLook(p, p.activeLook))) + '）に追加されます。</div>' +
+    '<div class="fld"><label>貸出先</label><input id="e_company" type="text" list="dl_co" value="' + esc(it.company || '') + '" placeholder="貸出先名"></div>';
+  fields.forEach(function (f) {
+    var v = f[0] === 'price' ? (it.price || '') : (it[f[0]] || '');
+    h += '<div class="fld"><label>' + f[1] + '</label><input id="e_' + f[0] + '" type="' + (f[0] === 'price' ? 'tel' : 'text') + '"' + (lists[f[0]] ? ' list="' + lists[f[0]] + '"' : '') + ' value="' + esc(v) + '"></div>';
+  });
+  h += datalist('dl_cat', CATS) + datalist('dl_co', companyNames(p)) +
+    datalist('dl_bk', items.map(function (x) { return x.brandKana; }).concat(Object.keys(dict.brands))) +
+    datalist('dl_ba', items.map(function (x) { return x.brandAlpha; }).concat(Object.keys(dict.brands).map(function (k) { return dict.brands[k]; }))) +
+    datalist('dl_ct', items.map(function (x) { return x.contactName; }).concat(Object.keys(dict.contacts)));
+  h += '<div class="srow"><button class="btn btn-sec" data-act="closeSheet">キャンセル</button><button class="btn btn-pri" data-act="saveEdit">保存</button></div>';
+  if (!isNew) {
+    var s = it.slipId ? getSlip(p, it.slipId) : null;
+    h += '<div class="srow">' + (s && state.thumbs[s.id] ? '<button class="btn btn-sec" data-act="viewSlipFromEdit" data-id="' + s.id + '">元の伝票を見る</button>' : '') +
+      '<button class="btn btn-danger" data-act="deleteItem">このアイテムを削除</button></div>';
+  }
+  openSheet(h, { item: it.id, isNew: !!isNew, contacts: cl });
+}
+A.fillContact = function (el) {
+  var c = sheetCtx && sheetCtx.contacts && sheetCtx.contacts[+el.dataset.i];
+  if (!c) return;
+  $('e_contactName').value = c.name; $('e_phone').value = c.phone || ''; $('e_address').value = c.address || '';
+};
+A.openEdit = function (el) { var p = state.cur, it = getItem(p, el.dataset.id); if (it) editSheet(p, it, false); };
+A.addManual = function () {
+  var p = state.cur;
+  var cos = companyNames(p);
+  editSheet(p, { id: uid('i'), company: cos[0] || '', category: '', itemName: '', price: 0 }, true);
+};
+A.viewSlipFromEdit = function (el) { closeSheet(); openLb(el.dataset.id); };
+A.saveEdit = function () {
+  var p = state.cur;
+  if (!sheetCtx) return;
+  var it, isNew = sheetCtx.isNew;
+  if (isNew) it = { id: sheetCtx.item, slipId: null, seq: Date.now(), looks: [p.activeLook] };
+  else it = getItem(p, sheetCtx.item);
+  if (!it) return;
+  ['category', 'itemName', 'brandKana', 'brandAlpha', 'contactName', 'phone', 'address'].forEach(function (f) { it[f] = str($('e_' + f).value); });
+  it.price = toInt($('e_price').value);
+  if (isNew) {
+    it.company = str($('e_company').value) || '手入力';
+    if (!it.itemName) { toast('アイテム名を入力してください'); return; }
+    p.items.push(it);
+  }
+  it.edited = true;
+  if (it.brandKana && it.brandAlpha) dict.brands[it.brandKana] = it.brandAlpha;
+  if (it.contactName && (it.phone || it.address)) dict.contacts[it.contactName] = { phone: it.phone, address: it.address };
+  saveDict(); save(); closeSheet(); refresh();
+  toast('保存しました');
+};
+A.deleteItem = function () {
+  var p = state.cur, it = sheetCtx && getItem(p, sheetCtx.item);
+  if (!it || !confirm('「' + (it.itemName || 'このアイテム') + '」を削除しますか？')) return;
+  p.items = p.items.filter(function (x) { return x.id !== it.id; });
+  save(); closeSheet(); refresh();
+};
+
+/* クレジット */
+A.nt = function (el) { var p = state.cur; p.ntMode = el.dataset.m; save(); renderCredit(); };
+A.copyLook = function (el) {
+  var ta = document.querySelector('.cb-ta[data-look="' + el.dataset.id + '"]');
+  if (ta) copyText(ta.value, 'コピーしました');
+};
+A.copyAll = function () {
+  var parts = [];
+  document.querySelectorAll('.cb-ta').forEach(function (ta) {
+    var name = document.querySelector('.cb-name[data-look="' + ta.dataset.look + '"]').value;
+    if (ta.value.trim()) parts.push(name + '\n' + ta.value);
+  });
+  copyText(parts.join('\n\n'), '全ルックをコピーしました');
+};
+A.resetLook = function (el) { var p = state.cur; delete p.lookText[el.dataset.id]; save(); renderCredit(); };
+A.deleteLook = function (el) {
+  var p = state.cur, l = findLook(p, el.dataset.id);
+  if (!l) return;
+  if (p.looks.length <= 1) { toast('ルックは最低1つ必要です'); return; }
+  var n = itemsOfLook(p, l.id).length;
+  if (!confirm('「' + lookName(p, l) + '」を削除しますか？' + (n ? '\n（アイテム ' + n + '点の割り当ても外れます。アイテム自体は消えません）' : ''))) return;
+  p.items.forEach(function (it) { it.looks = (it.looks || []).filter(function (x) { return x !== l.id; }); });
+  p.looks = p.looks.filter(function (x) { return x.id !== l.id; });
+  delete p.lookText[l.id];
+  if (p.activeLook === l.id) p.activeLook = p.looks[0].id;
+  save(); renderCredit();
+};
+A.copyInq = function () {
+  var p = state.cur, c = {};
+  usedItems(p).forEach(function (it) { if (it.contactName) { if (!(it.contactName in c)) c[it.contactName] = ''; if (it.phone && !c[it.contactName]) c[it.contactName] = it.phone; } });
+  copyText(Object.keys(c).map(function (k) { return k + (c[k] ? '\n' + c[k] : ''); }).join('\n\n'), 'コピーしました');
+};
+A.copyShip = function () {
+  var p = state.cur, a = {};
+  usedItems(p).forEach(function (it) { if (it.contactName && it.address && !a[it.contactName]) a[it.contactName] = it.address; });
+  copyText(Object.keys(a).map(function (k) { return k + '\n' + a[k]; }).join('\n\n'), 'コピーしました');
+};
+
+A.closeSheet = closeSheet;
+A.sheetBg = function (el, e) { if (e.target === $('sbg')) closeSheet(); };
+
+/* ================================================================
+   イベント
+================================================================ */
+document.addEventListener('click', function (e) {
+  var el = e.target.closest('[data-act]');
+  if (!el) return;
+  var fn = A[el.dataset.act];
+  if (fn) fn(el, e);
+});
+$('fileInput').addEventListener('change', function (e) {
+  var files = Array.from(e.target.files || []);
+  e.target.value = '';
+  if (files.length) addPhotos(files);
+});
+$('q').addEventListener('input', function (e) { state.q = e.target.value; renderItems(); });
+document.addEventListener('input', function (e) {
+  var t = e.target;
+  if (t.classList && t.classList.contains('cb-ta') && state.cur) {
+    var p = state.cur, l = findLook(p, t.dataset.look);
+    if (!l) return;
+    var lt = p.lookText[l.id];
+    var auto = lookAuto(p, l);
+    p.lookText[l.id] = { edited: true, text: t.value, auto: lt && lt.edited ? lt.auto : auto };
+    autosize(t);
+    save();
+  }
+});
+document.addEventListener('change', function (e) {
+  var t = e.target;
+  if (!state.cur) return;
+  var p = state.cur;
+  if (t.classList && t.classList.contains('cb-name')) {
+    var l = findLook(p, t.dataset.look);
+    if (l) { l.name = str(t.value); if (l.name === 'LOOK ' + lookNo(p, l)) l.name = ''; save(); }
+  } else if (t.id === 'e_brandKana') {
+    var a = $('e_brandAlpha');
+    if (a && !a.value) { var v = lookupBrandAlpha(p, str(t.value)); if (v) a.value = v; }
+  } else if (t.id === 'e_contactName') {
+    var c = lookupContact(p, str(t.value));
+    if (c) {
+      if (!$('e_phone').value && c.phone) $('e_phone').value = c.phone;
+      if (!$('e_address').value && c.address) $('e_address').value = c.address;
+    }
+  }
+});
+
+/* ================================================================
+   起動
+================================================================ */
+load();
+renderHome();
+window.__hcg = { state: state, dict: dict };
+})();
+</script></body></html>
